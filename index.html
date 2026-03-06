@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KoroSynta — The Sound Understands You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0a0c; --bg-elevated: #111115; --bg-card: #16161c;
+  --text: #e8e6e1; --text-dim: #cdcac7; --text-muted: #b4b0aa;
+  --accent: #ff4d2a; --accent-glow: rgba(255,77,42,0.15);
+  --accent-2: #00e5a0; --accent-2-glow: rgba(0,229,160,0.1);
+  --accent-3: #648cff; --accent-4: #c8a0ff;
+  --border: rgba(255,255,255,0.06);
+  --mono: 'DM Mono', monospace; --serif: 'Instrument Serif', serif; --sans: 'Space Grotesk', sans-serif;
+}
+html { scroll-behavior: smooth; font-size: 16px; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 300; line-height: 1.6; overflow-x: hidden; }
+::selection { background: var(--accent); color: #fff; }
+body::before { content:''; position:fixed; inset:0; z-index:9999; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); background-size:256px; }
+.container { max-width:1200px; margin:0 auto; padding:0 clamp(24px,5vw,80px); }
+section { padding:clamp(80px,12vh,160px) 0; position:relative; }
+h1 { font-family:var(--serif); font-size:clamp(3.5rem,8vw,8rem); line-height:0.95; font-weight:400; letter-spacing:-0.03em; }
+h2 { font-family:var(--serif); font-size:clamp(2rem,4vw,3.5rem); line-height:1.1; font-weight:400; margin-bottom:1.5rem; }
+h3 { font-family:var(--sans); font-size:1.1rem; font-weight:600; text-transform:uppercase; letter-spacing:0.15em; color:var(--accent); margin-bottom:1rem; }
+h4 { font-family:var(--sans); font-size:1rem; font-weight:600; margin-bottom:10px; color:var(--text); }
+p { font-size:clamp(1rem,1.1vw,1.15rem); color:var(--text-dim); max-width:780px; line-height:1.7; }
+p + p { margin-top:16px; }
+p.lead { font-size:clamp(1.15rem,1.4vw,1.35rem); color:var(--text); line-height:1.55; }
+.mono { font-family:var(--mono); font-size:0.8rem; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-muted); }
+.italic { font-family:var(--serif); font-style:italic; }
+.accent { color:var(--accent); }
+.divider { width:60px; height:1px; background:var(--accent); margin:40px 0; }
+.divider-full { width:100%; height:1px; background:var(--border); margin:0; }
+strong { color:var(--text); font-weight:600; }
+em { font-style:italic; color:var(--text); }
+/* HERO */
+.hero { min-height:100vh; display:flex; flex-direction:column; justify-content:center; position:relative; }
+.hero::after { content:''; position:absolute; top:0; right:0; width:50%; height:100%; background:radial-gradient(ellipse at 80% 40%,var(--accent-glow) 0%,transparent 60%); pointer-events:none; }
+.hero-label { display:inline-block; padding:6px 16px; border:1px solid var(--accent); color:var(--accent); font-family:var(--mono); font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:40px; border-radius:2px; }
+.hero h1 span.accent { color:var(--accent); }
+.hero-sub { margin-top:32px; max-width:560px; }
+.hero-footer { position:absolute; bottom:40px; left:clamp(24px,5vw,80px); display:flex; gap:60px; }
+.hero-footer .stat-num { font-family:var(--serif); font-size:2.5rem; color:var(--text); }
+.hero-footer .stat-label { font-family:var(--mono); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-muted); margin-top:4px; }
+.scroll-hint { position:absolute; bottom:40px; right:clamp(24px,5vw,80px); display:flex; flex-direction:column; align-items:center; gap:8px; }
+.scroll-hint span { font-family:var(--mono); font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-muted); writing-mode:vertical-rl; }
+.scroll-line { width:1px; height:60px; background:linear-gradient(to bottom,var(--accent),transparent); animation:scrollPulse 2s ease-in-out infinite; }
+@keyframes scrollPulse { 0%,100% { opacity:0.3; transform:scaleY(0.6); } 50% { opacity:1; transform:scaleY(1); } }
+/* CARDS */
+.card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; margin-top:48px; }
+.card { background:var(--bg-card); border:1px solid var(--border); padding:32px; border-radius:4px; transition:border-color 0.3s; }
+.card:hover { border-color:rgba(255,77,42,0.3); }
+.card .card-icon { font-size:1.8rem; margin-bottom:16px; }
+.card p { font-size:0.9rem; }
+
+/* FEATURE BLOCKS */
+.fb { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; margin:80px 0; }
+.fb.reverse { direction:rtl; }
+.fb.reverse > * { direction:ltr; }
+.fb-content { padding-top:20px; }
+.fb-visual { background:var(--bg-card); border:1px solid var(--border); border-radius:6px; padding:40px; min-height:280px; display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden; }
+
+/* CALLOUT */
+.callout { border-left:3px solid var(--accent); padding:32px 40px; background:var(--accent-glow); margin:60px 0; border-radius:0 4px 4px 0; }
+.callout p { font-family:var(--serif); font-style:italic; font-size:1.35rem; color:var(--text); line-height:1.5; max-width:800px; }
+.callout .attr { font-family:var(--mono); font-size:0.7rem; color:var(--text-muted); margin-top:16px; letter-spacing:0.1em; text-transform:uppercase; font-style:normal; }
+/* ARCH LAYERS */
+.arch-layers { display:flex; flex-direction:column; gap:2px; }
+.arch-layer { padding:20px 24px; border-radius:3px; font-family:var(--mono); font-size:0.75rem; letter-spacing:0.05em; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+.arch-layer .layer-name { font-family:var(--sans); font-weight:600; font-size:0.9rem; letter-spacing:0; text-transform:none; }
+.layer-1 { background:linear-gradient(90deg,rgba(255,77,42,0.15),rgba(255,77,42,0.05)); border-left:3px solid var(--accent); }
+.layer-2 { background:linear-gradient(90deg,rgba(0,229,160,0.12),rgba(0,229,160,0.03)); border-left:3px solid var(--accent-2); }
+.layer-3 { background:linear-gradient(90deg,rgba(100,140,255,0.12),rgba(100,140,255,0.03)); border-left:3px solid var(--accent-3); }
+.layer-h { background:linear-gradient(90deg,rgba(200,160,255,0.1),rgba(200,160,255,0.03)); border-left:3px solid var(--accent-4); }
+
+/* TABLE */
+.ct { width:100%; border-collapse:collapse; margin-top:40px; font-size:0.85rem; }
+.ct th { font-family:var(--mono); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:12px 16px; border-bottom:1px solid var(--border); }
+.ct th:last-child { color:var(--accent); }
+.ct td { padding:12px 16px; border-bottom:1px solid var(--border); color:var(--text-dim); }
+.ct td:last-child { color:var(--text); font-weight:500; }
+.ck { color:var(--accent-2); }
+.cx { color:var(--text-muted); }
+/* INPUT CARDS */
+.input-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:40px; }
+.input-card { background:var(--bg-elevated); border:1px solid var(--border); padding:24px; border-radius:4px; }
+.input-card .input-icon { font-size:1.5rem; margin-bottom:12px; }
+.input-card h4 { font-size:0.9rem; }
+.input-card p { font-size:0.8rem; color:var(--text-muted); }
+
+/* VOCAL MODES */
+.vocal-modes { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:40px; }
+.vocal-mode { background:var(--bg-card); border:1px solid var(--border); padding:28px 24px; border-radius:4px; text-align:center; transition:all 0.3s; }
+.vocal-mode:hover { border-color:var(--accent); transform:translateY(-4px); }
+.vocal-mode .mode-letter { font-family:var(--serif); font-size:2.5rem; color:var(--accent); margin-bottom:8px; }
+.vocal-mode h4 { font-size:0.85rem; }
+.vocal-mode p { font-size:0.78rem; color:var(--text-muted); }
+
+/* INNOVATION LIST */
+.inno-list { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:48px; counter-reset:inno; }
+.inno-item { counter-increment:inno; padding-left:48px; position:relative; }
+.inno-item::before { content:counter(inno,decimal-leading-zero); position:absolute; left:0; top:0; font-family:var(--mono); font-size:0.7rem; color:var(--accent); letter-spacing:0.05em; }
+.inno-item h4 { font-size:0.95rem; }
+.inno-item p { font-size:0.85rem; }
+/* TIMELINE MOCK */
+.timeline-mock { background:var(--bg-card); border:1px solid var(--border); border-radius:6px; padding:24px; margin-top:40px; }
+.timeline-track { display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--border); }
+.timeline-track:last-child { border-bottom:none; }
+.track-label { font-family:var(--mono); font-size:0.65rem; color:var(--text-muted); width:80px; text-transform:uppercase; letter-spacing:0.1em; flex-shrink:0; }
+.track-blocks { display:flex; gap:4px; flex:1; height:28px; align-items:center; }
+.track-block { height:100%; border-radius:3px; opacity:0.7; }
+
+/* DETAIL TEXT BLOCK */
+.detail { background:var(--bg-elevated); border:1px solid var(--border); border-radius:4px; padding:32px; margin:24px 0; }
+.detail h4 { color:var(--accent); margin-bottom:12px; }
+.detail p { font-size:0.9rem; }
+
+/* PHASE ITEMS */
+.phase-grid { display:grid; grid-template-columns:1fr; gap:24px; margin-top:40px; counter-reset:phase; }
+.phase-item { counter-increment:phase; background:var(--bg-card); border:1px solid var(--border); padding:32px; border-radius:4px; display:grid; grid-template-columns:80px 1fr; gap:24px; }
+.phase-num { font-family:var(--serif); font-size:3rem; color:var(--accent); opacity:0.5; }
+.phase-item h4 { color:var(--text); margin-bottom:8px; }
+.phase-item p { font-size:0.85rem; }
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:20px clamp(24px,5vw,80px); display:flex; justify-content:space-between; align-items:center; background:rgba(10,10,12,0.8); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+nav .logo { font-family:var(--serif); font-size:1.2rem; letter-spacing:0.05em; }
+nav .logo span { color:var(--accent); }
+nav .nav-links { display:flex; gap:24px; flex-wrap:wrap; }
+nav .nav-links a { font-family:var(--mono); font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); text-decoration:none; transition:color 0.3s; }
+nav .nav-links a:hover { color:var(--accent); }
+
+/* FOOTER */
+footer { padding:80px 0 40px; border-top:1px solid var(--border); }
+footer .footer-grid { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px; }
+footer .brand { font-family:var(--serif); font-size:1.8rem; }
+footer .credits { font-family:var(--mono); font-size:0.6rem; color:var(--text-muted); letter-spacing:0.1em; text-transform:uppercase; text-align:right; line-height:2; }
+
+/* ANIMATIONS */
+.reveal { opacity:0; transform:translateY(40px); transition:opacity 0.8s ease,transform 0.8s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-d1 { transition-delay:0.1s; } .reveal-d2 { transition-delay:0.2s; } .reveal-d3 { transition-delay:0.3s; } .reveal-d4 { transition-delay:0.4s; }
+
+/* RESPONSIVE */
+@media(max-width:900px) { .fb,.fb.reverse { grid-template-columns:1fr; gap:40px; direction:ltr; } .inno-list { grid-template-columns:1fr; } .vocal-modes { grid-template-columns:1fr 1fr; } .hero-footer { display:none; } nav .nav-links { display:none; } .phase-item { grid-template-columns:1fr; } }
+@media(max-width:600px) { .vocal-modes { grid-template-columns:1fr; } .card-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Koro<span>Synta</span></div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a><a href="#vision">Vision</a><a href="#engine">Engine</a>
+    <a href="#genre">Genre DNA</a><a href="#input">Input</a><a href="#voice">Voice</a>
+    <a href="#interface">Interface</a><a href="#mix">Mix</a><a href="#reverse">Analysis</a>
+    <a href="#elastic">Elastic</a><a href="#network">Network</a><a href="#training">Training</a>
+    <a href="#landscape">Landscape</a><a href="#roadmap">Roadmap</a><a href="#innovations">Innovations</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════ HERO ═══════════════════════ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-label">Concept Architecture · 2026</div>
+    <h1>The Sound<br><span class="accent">Understands</span><br>You.</h1>
+    <div class="hero-sub">
+      <p class="lead">KoroSynta is not an AI music generator. It is the first Digital Audio Workstation that thinks like a producer, listens like an engineer, and creates like an artist.</p>
+    </div>
+  </div>
+  <div class="hero-footer">
+    <div><div class="stat-num">∞</div><div class="stat-label">Levels of Control</div></div>
+    <div><div class="stat-num">0%</div><div class="stat-label">Copied Audio</div></div>
+    <div><div class="stat-num">100%</div><div class="stat-label">Original Synthesis</div></div>
+  </div>
+  <div class="scroll-hint"><span>Explore</span><div class="scroll-line"></div></div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 1. PROBLEM ═══════════════════════ -->
+<section id="problem">
+<div class="container">
+  <div class="mono reveal">Section 1 — The Fundamental Failure</div>
+  <h2 class="reveal">Every AI music model today is <span class="italic">deaf.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">They treat audio as images — spectrograms, pixel grids of frequency. They don't know what a kick drum is. They don't know what Phrygian mode means. They can't tell the difference between changing a note and changing a timbre. They generate statistically probable combinations of visual patterns — and call it music.</p>
+
+  <div class="card-grid">
+    <div class="card reveal reveal-d1">
+      <div class="card-icon">🎛</div>
+      <h4>Zero Semantic Control</h4>
+      <p>"Make the snare brighter with a powdery tail and sharp attack." No existing model understands this sentence. It doesn't know what a snare is as a separate object — only as a spectral smudge inside a larger image. You cannot control individual sounds because the model never learned they exist as discrete entities.</p>
+    </div>
+    <div class="card reveal reveal-d2">
+      <div class="card-icon">🎭</div>
+      <h4>Genre Illiteracy</h4>
+      <p>Ask for "authentic Speed Garage" or "halftime Drum & Bass" — you'll get a vague approximation. The model doesn't know that Speed Garage requires specific swing on 16th notes, a particular bass processing chain (warped vocal chops or detuned sub), and a snare placement convention. It sees genres as statistical clouds, not rule systems. Sub-genres and niche styles are completely beyond reach.</p>
+    </div>
+    <div class="card reveal reveal-d3">
+      <div class="card-icon">📦</div>
+      <h4>Black Box Output</h4>
+      <p>You type a prompt. You get a frozen audio file. You can't isolate the hi-hat to adjust its swing. You can't change the bass without regenerating everything. Input → mystery → output. No access to the internals. No creative control beyond "try again."</p>
+    </div>
+    <div class="card reveal reveal-d4">
+      <div class="card-icon">🎤</div>
+      <h4>Uncontrollable Voice</h4>
+      <p>"Sing like a 50-year-old man with a raspy, warm timbre who bends notes beautifully." Meaningless to a model that treats vocals as a spectral texture — not as a voice with physical characteristics, formant structure, and emotional range. Current vocal generation sounds impressive but offers no control over delivery, character, or expression.</p>
+    </div>
+    <div class="card reveal reveal-d1">
+      <div class="card-icon">⚡</div>
+      <h4>No Causal Understanding</h4>
+      <p>If you turn a delay knob by a certain amount, the sound changes in a specific way. Current models have zero concept of this cause-and-effect relationship. They don't understand synthesis as a process — only as an output. They can't reason about WHY a sound has a certain character.</p>
+    </div>
+    <div class="card reveal reveal-d2">
+      <div class="card-icon">📐</div>
+      <h4>No Structural Intelligence</h4>
+      <p>Models generate music sequentially without real understanding of compositional architecture — tension, release, buildup, drop, breathing room. They make decent 30-second loops but fail at creating coherent multi-minute compositions with purposeful narrative arc.</p>
+    </div>
+  </div>
+
+  <h3 class="reveal" style="margin-top:60px;">The Interface Failure</h3>
+  <p class="reveal">Beyond AI limitations, existing tools have fundamental UX problems. Suno's "Remaster" button doesn't perform mastering — it re-synthesizes the track with slightly different parameters, rarely improving actual audio quality on real monitoring systems. There's no progressive complexity: you either get a simple prompt box (Suno) or a full professional DAW (Ableton, FL Studio). Nothing bridges the gap for the 95% of users who have no musical training but want more control than "type and pray." Generated music is a monolithic audio file with no creative memory — after 50 generations, all tracks share the same text prompt but sound wildly different, with no record of what decisions shaped each element.</p>
+</div>
+</section>
+<div class="divider-full"></div>
+
+<!-- ═══════════ CALLOUT ═══════════ -->
+<section style="padding:60px 0;">
+<div class="container">
+  <div class="callout reveal">
+    <p>What if a system didn't just hear frequencies — but understood synthesis, theory, emotion, and genre as deeply as the best human producer? What if you could sculpt music with words, with gestures, with your own voice — and the machine actually knew what you meant?</p>
+    <div class="attr">— The question that started KoroSynta</div>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 2. VISION ═══════════════════════ -->
+<section id="vision">
+<div class="container">
+  <div class="mono reveal">Section 2 — The Paradigm Shift</div>
+  <h2 class="reveal">A DAW with a <span class="italic">brain.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">KoroSynta is a full-featured production environment where AI is one of many tools available. Sometimes you use it heavily: "Generate a complete Speed Garage template." Sometimes lightly: "Fix the tuning on this note." Sometimes not at all — you're manually programming hi-hats because your hands are faster than your words. The AI augments. It never replaces.</p>
+
+  <table class="ct reveal" style="margin-top:40px;">
+    <thead><tr><th></th><th>Traditional DAW</th><th>AI Generators (Suno/Udio)</th><th>KoroSynta</th></tr></thead>
+    <tbody>
+      <tr><td>Target user</td><td>Professionals</td><td>Anyone</td><td><strong>Anyone → Professional</strong></td></tr>
+      <tr><td>Creative control</td><td>Total, but manual</td><td>Minimal (prompt only)</td><td><strong>Total, at any abstraction level</strong></td></tr>
+      <tr><td>AI role</td><td>None (or basic plugins)</td><td>The entire product</td><td><strong>One of many tools available</strong></td></tr>
+      <tr><td>Output</td><td>Editable project</td><td>Monolithic audio file</td><td><strong>Fully editable project</strong></td></tr>
+      <tr><td>Sound understanding</td><td>None (just samples)</td><td>Statistical patterns</td><td><strong>Causal + semantic + theoretical</strong></td></tr>
+      <tr><td>Learning curve</td><td>Steep</td><td>None</td><td><strong>Progressive disclosure</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="fb reveal" style="margin-top:80px;">
+    <div class="fb-content">
+      <h3>The Sculpture Metaphor</h3>
+      <h2>Rough block to <span class="italic">fine detail.</span></h2>
+      <p>The same session flows seamlessly between three levels of abstraction. At the top: "Make me a Speed Garage track." The system generates a complete, genre-correct template — your rough block of marble. At the middle: "Change the bass character, make the hi-hats busier." You're carving the form. At the bottom: "Boost the resonance at 800Hz by 3dB." You're polishing every surface.</p>
+      <p>Move freely between all three. No other system lets you do this. Suno operates only at the top level. A DAW operates only at the bottom level. KoroSynta is fluid across all of them.</p>
+    </div>
+    <div class="fb-visual">
+      <div class="mono" style="margin-bottom:20px;font-size:0.7rem;">CONTROL ABSTRACTION LEVELS</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:linear-gradient(90deg,var(--accent),rgba(255,77,42,0.3));padding:16px 20px;border-radius:3px;font-size:0.85rem;font-weight:500;">"Make me a Speed Garage track"</div>
+        <div style="background:linear-gradient(90deg,rgba(0,229,160,0.6),rgba(0,229,160,0.2));padding:16px 20px;border-radius:3px;font-size:0.85rem;font-weight:500;margin-left:30px;">"Bass more aggressive, Reese-style"</div>
+        <div style="background:linear-gradient(90deg,rgba(100,140,255,0.5),rgba(100,140,255,0.15));padding:16px 20px;border-radius:3px;font-size:0.85rem;font-weight:500;margin-left:60px;">"Filter resonance +3dB at 800Hz"</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 3. ENGINE ARCHITECTURE ═══════════════════════ -->
+<section id="engine">
+<div class="container">
+  <div class="mono reveal">Section 3 — Core Architecture</div>
+  <h2 class="reveal">Three layers of <span class="italic">understanding.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">In current AI models, one black box does everything — composition, sound design, and rendering are fused together. In KoroSynta, they're separated into three specialized layers, each with its own domain of expertise. The brain is symbolic. The ears are semantic. The hands are neural.</p>
+
+  <!-- LAYER DIAGRAM -->
+  <div class="arch-layers reveal" style="margin-top:48px;">
+    <div class="arch-layer layer-1"><div><div class="layer-name">Layer 1 — Musical Intelligence</div><div class="mono" style="margin-top:4px;font-size:0.65rem;">"What to play"</div></div><div class="mono" style="font-size:0.6rem;">Theory · Modes · Harmony · Rhythm · Structure · Emotion</div></div>
+    <div class="arch-layer layer-2"><div><div class="layer-name">Layer 2 — Timbral Intelligence</div><div class="mono" style="margin-top:4px;font-size:0.65rem;">"What it should sound like"</div></div><div class="mono" style="font-size:0.6rem;">Synthesis · Semantics · Processing · Physics · Causality</div></div>
+    <div class="arch-layer layer-3"><div><div class="layer-name">Layer 3 — Rendering Engine</div><div class="mono" style="margin-top:4px;font-size:0.65rem;">"Making it real"</div></div><div class="mono" style="font-size:0.6rem;">Neural Audio Synthesis · Waveform Generation</div></div>
+    <div class="arch-layer layer-h"><div><div class="layer-name">Humanization Layer</div><div class="mono" style="margin-top:4px;font-size:0.65rem;">"Making it alive"</div></div><div class="mono" style="font-size:0.6rem;">Micro-timing · Analog drift · Imperfections · Life</div></div>
+  </div>
+
+  <!-- LAYER 1 DETAIL -->
+  <div class="detail reveal" style="margin-top:40px;border-left:3px solid var(--accent);">
+    <h4>Layer 1 — Musical Intelligence ("What to play")</h4>
+    <p>The symbolic/theoretical engine — the compositional brain. Operates entirely in the symbolic domain, outputting MIDI-level information: notes, rhythms, chord progressions, arrangement structure.</p>
+    <p><strong>Knowledge domain:</strong> Music theory (scales, modes — major, minor, Phrygian, Locrian, etc.), chord construction, harmonic progressions, voice leading rules. Rhythm theory: time signatures, beat subdivisions, swing percentages, groove templates, syncopation. Compositional structure: song forms (verse-chorus, AABA, through-composed), section functions (intro builds energy, bridge provides contrast). Emotional-to-musical mapping: "sadness" → minor thirds, slower tempos, descending melodic contour, specific modes.</p>
+    <p><strong>Training sources:</strong> Music theory textbooks, computational musicology databases, production technique documentation, open educational resources.</p>
+  </div>
+
+  <!-- LAYER 2 DETAIL -->
+  <div class="detail reveal" style="border-left:3px solid var(--accent-2);">
+    <h4>Layer 2 — Timbral Intelligence ("What it should sound like")</h4>
+    <p>The semantic-to-sound translation engine — the sound design brain. Translates human descriptive language into concrete synthesis parameters.</p>
+    <p><strong>Knowledge domain:</strong> Synthesis theory (subtractive, FM, additive, granular, wavetable, physical modeling) — understanding how each method produces sound and what parameters control which characteristics. Signal processing: EQ, compression, distortion, reverb, delay, modulation — understanding causal relationships ("increasing filter resonance at 800Hz creates this specific tonal character"). Timbral semantics: mapping descriptive language to parameters ("powdery" → specific noise layer + transient shape + high-frequency content; "warm" → slight saturation + rolled-off highs + even harmonics). Instrument knowledge: drum physics, string resonance, vocal formants, brass embouchure effects.</p>
+    <p><strong>Training sources:</strong> Sample libraries with detailed metadata (Splice, Loopmasters) providing semantic-to-audio mappings. Synthesis tutorials from YouTube and production courses providing causal understanding (action → explanation → sonic result). Audio engineering textbooks.</p>
+  </div>
+
+  <!-- LAYER 3 DETAIL -->
+  <div class="detail reveal" style="border-left:3px solid var(--accent-3);">
+    <h4>Layer 3 — Rendering Engine ("Making it real")</h4>
+    <p>The neural audio synthesis layer. Takes the precise symbolic + parametric output from Layers 1 and 2 and produces high-quality audio. Uses neural synthesis (transformer-based or diffusion-based) but in a fundamentally different way than Suno/Udio: it's not generating music from scratch — it's rendering a fully specified composition into audio.</p>
+    <p><strong>Critical distinction:</strong> In current systems, the neural model does everything — composition, sound design, and rendering are one black box. In KoroSynta, the neural renderer only handles the final stage: turning a complete set of instructions into convincing audio. This is analogous to CGI rendering: the 3D scene is modeled precisely, and the renderer's job is to make it look photorealistic.</p>
+  </div>
+
+  <!-- HUMANIZATION DETAIL -->
+  <div class="detail reveal" style="border-left:3px solid var(--accent-4);">
+    <h4>Humanization Layer ("Making it alive")</h4>
+    <p>A dedicated processing pass that adds micro-imperfections to the precise, clean output — subtle timing variations, analog-style drift, noise characteristics, room ambience. This transforms technically perfect but potentially sterile output into living, breathing sound.</p>
+    <p>Think of it as adding film grain and lens imperfections to perfect CGI to make it feel captured rather than computed. Adjustable from 0% (pristine digital) to 100% (maximum organic, imperfect, human feel). The user controls how "live" vs. "programmed" the final result sounds. Includes: micro-timing variations (slightly early/late hits), analog warmth (subtle harmonic distortion, tape-like saturation), room/space ambience, dynamic breathing (subtle level variations), and era-appropriate degradation when the aesthetic calls for it (vinyl noise, bitcrushing, lo-fi character).</p>
+  </div>
+
+  <!-- CAUSAL UNDERSTANDING -->
+  <div class="fb reveal" style="margin-top:60px;">
+    <div class="fb-content">
+      <h3>The Key Differentiator</h3>
+      <h2>Causal <span class="italic">understanding.</span></h2>
+      <p>The single most important capability that separates KoroSynta from all existing systems. Current AI models know correlations: "sounds that look like this spectrogram are associated with the label 'dubstep bass'." KoroSynta knows mechanisms: "A Reese bass is produced by two slightly detuned sawtooth oscillators passed through a low-pass filter with slow LFO modulation on the cutoff frequency. Increasing the detuning amount widens the sound. Adding distortion before the filter creates harmonic richness."</p>
+      <p>This understanding is trained on production tutorials — narrated causal chains where someone turns a knob, explains what they're doing, and the sound changes. Thousands of these triplets (action → explanation → sonic result) give the model something no other system has: grounded understanding of synthesis as a process.</p>
+      <p>When a user says "make the bass more aggressive," the system doesn't search for a "more aggressive" vector in latent space. It reasons: "In this genre context, 'more aggressive' bass typically means increase distortion saturation, sharpen the filter envelope attack, boost the 1-3kHz range for presence, and possibly add a pitch envelope to the attack transient." The change is predictable, controllable, and reversible.</p>
+    </div>
+    <div class="fb-visual">
+      <div class="mono" style="margin-bottom:16px;font-size:0.7rem;">CONTEXTUAL MUSICAL REASONING</div>
+      <table class="ct" style="margin:0;">
+        <thead><tr><th>User says:</th><th>Jazz</th><th>Techno</th><th>Metal</th></tr></thead>
+        <tbody>
+          <tr><td>"Make it darker"</td><td>Chromatic substitutions</td><td>Darker pads, heavier kick</td><td>Drop tuning, Phrygian</td></tr>
+          <tr><td>"More energy"</td><td>Walking bass, complexity</td><td>Faster hi-hats, risers</td><td>Double-time drums</td></tr>
+          <tr><td>"Sadder"</td><td>Tritone subs, rubato</td><td>Minor pads, sparse</td><td>Locrian, clean arpeggios</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-top:16px;">Same instruction → different results depending on project's aesthetic identity. The system tracks creative intention across the entire session.</p>
+    </div>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 4. GENRE DNA ═══════════════════════ -->
+<section id="genre">
+<div class="container">
+  <div class="mono reveal">Section 4 — Genre as Executable Code</div>
+  <h2 class="reveal">Rules, not <span class="italic">vibes.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">Instead of learning genres as statistical distributions (which is why current models produce "average" genre approximations), KoroSynta encodes each genre and sub-genre as an executable rule system. Speed Garage isn't a "vibe" to approximate. It's a specific swing on 16th notes, a particular bass processing chain, a snare placement convention.</p>
+  <p class="reveal">When you ask for "authentic Speed Garage," the system executes the program. When you say "turn this into Drum & Bass," it merges two programs — preserving your melody while transforming rhythm, timbre, and mix. This is why KoroSynta can handle sub-genres that no other AI touches.</p>
+
+  <div class="fb reveal" style="margin-top:48px;">
+    <div class="fb-visual" style="font-family:var(--mono);font-size:0.7rem;line-height:2.2;color:var(--text-dim);">
+      <div style="color:var(--text-muted);margin-bottom:8px;font-size:0.65rem;">GENRE PROGRAM: SPEED GARAGE</div>
+      <span style="color:var(--accent);">TEMPO:</span> 128–132 BPM<br>
+      <span style="color:var(--accent);">SWING:</span> 62% on 16th notes<br>
+      <span style="color:var(--accent);">KICK:</span> four-on-the-floor, sub-weighted<br>
+      <span style="color:var(--accent);">SNARE:</span> beat 3, shuffled ghost notes<br>
+      <span style="color:var(--accent);">HI-HAT:</span> offbeat, ghost notes, shuffled<br>
+      <span style="color:var(--accent);">BASS:</span> warped vocal chop / detuned sub<br>
+      <span style="color:var(--accent);">CHORDS:</span> minor 7th, 9th — soulful<br>
+      <span style="color:var(--accent);">VOCALS:</span> chopped R&B, time-stretched<br>
+      <span style="color:var(--accent);">MIX:</span> warm, bass-heavy, vocal-forward<br>
+      <span style="color:var(--accent);">SUB:</span> heavy emphasis 50–80Hz
+    </div>
+    <div class="fb-content">
+      <h3>Sub-Genre Precision</h3>
+      <p>The system doesn't need millions of examples of each sub-genre. It needs the rules. And rules can be learned from production guides, tutorials, and the passionate community that documents every micro-genre obsessively.</p>
+      <p>For genres where explicit rules aren't documented, users provide references at runtime. The system analyzes them in real time, extracts structural and timbral DNA, and applies that understanding. Each reference interaction refines the system's analytical capabilities. A community of halftime DnB producers using the system collectively teaches it the unwritten rules that no textbook covers.</p>
+      <p>Genre transformation becomes a precise operation: "Turn this Speed Garage into DnB" → preserve melodic content and harmonic structure → transform tempo (128→170), drum pattern (garage→DnB), bass character (warped→neuro), mix balance. Only possible because every element is a structured, understood object.</p>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <p>The same instruction produces different results in different contexts. "Make it darker" in jazz means chromatic chord substitutions. In techno — heavier kicks, darker pads. In metal — drop tuning and Phrygian mode. KoroSynta tracks the project's aesthetic identity and interprets everything through that lens. It doesn't just respond to commands — it understands intent.</p>
+    <div class="attr">— Contextual Musical Reasoning</div>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+
+<!-- ═══════════════════════ 5. MULTI-MODAL INPUT ═══════════════════════ -->
+<section id="input">
+<div class="container">
+  <div class="mono reveal">Section 5 — Every Way In</div>
+  <h2 class="reveal">Speak it. Sing it. Tap it.<br><span class="italic">It understands.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">Every input channel connects to the same structured representation — a parameter-based project where every element is an understood object. Every method is interchangeable and combinable. Hum a bass melody, manually edit the notes in the piano roll, use a voice command to adjust timbre, provide a reference for character — all in the same session, all shaping the same living object.</p>
+
+  <div class="input-grid">
+    <div class="input-card reveal reveal-d1">
+      <div class="input-icon">💬</div>
+      <h4>Text & Prompt</h4>
+      <p>High-level: "Make me a Speed Garage track, energetic, 128 BPM." Mid-level: "Change the bass to something more aggressive with a Reese-style character." Low-level: "Increase the resonance peak on the bass filter by 3dB at 800Hz." Emotional: "Make the whole track feel more melancholic and late-night." All levels coexist — switch freely.</p>
+    </div>
+    <div class="input-card reveal reveal-d2">
+      <div class="input-icon">🎙</div>
+      <h4>Voice Commands</h4>
+      <p>Real-time conversational control while working: "Make the kick punchier." "I don't like the hi-hat pattern, make it busier and add ghost notes." "This section is too long, compress it." "Wait, go back — I preferred the previous version." Maintains conversational context.</p>
+    </div>
+    <div class="input-card reveal reveal-d3">
+      <div class="input-icon">🎵</div>
+      <h4>Hum, Sing & Beatbox</h4>
+      <p>Hum a melody → converted to any instrument's melodic line (bass, synth, piano, strings). Beatbox a rhythm → converted to a real drum pattern with authentic sounds, preserving exact rhythmic pattern and accents. Tap on any surface → rhythm extracted and mapped to drums. Sing lyrics → vocal track. Whistle → melody line.</p>
+    </div>
+    <div class="input-card reveal reveal-d4">
+      <div class="input-icon">🔊</div>
+      <h4>Audio References</h4>
+      <p>Upload a file, paste a URL (YouTube, Spotify, SoundCloud), or play audio through speakers — the system captures and analyzes in real time. Partial reference: "Use the bass character from this track." Full reference: "I want the overall vibe." Extracts abstract parameters, never copies audio.</p>
+    </div>
+    <div class="input-card reveal reveal-d1">
+      <div class="input-icon">✏️</div>
+      <h4>Manual Editing</h4>
+      <p>Piano roll / step sequencer: place notes manually on a grid, exactly like FL Studio or Ableton. Adjust velocity per hit, set swing percentage per element independently, draw automation curves for any parameter. Full DAW-level control — no limitation compared to professional software.</p>
+    </div>
+    <div class="input-card reveal reveal-d2">
+      <div class="input-icon">📂</div>
+      <h4>Import & Re-synthesis</h4>
+      <p>Bring your own samples from FL Studio, Ableton, anywhere. Two modes: Direct use (placed as-is, system analyzes it for mix compatibility) or Re-synthesis (system analyzes, understands characteristics, and generates an equivalent that becomes a fully editable object with adjustable parameters).</p>
+    </div>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 6. VOCAL MODULE ═══════════════════════ -->
+<section id="voice">
+<div class="container">
+  <div class="mono reveal">Section 6 — The Voice Paradigm</div>
+  <h2 class="reveal">Your soul.<br><span class="italic">Any vocal cords.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">Voice and singing operate on fundamentally different principles than instrumental synthesis. The vocal module is a separate, specialized system — not a feature, but a paradigm. It deserves dedicated architecture because vocal production involves formant structure, emotional delivery, breathiness, vibrato, phrasing — parameters that have no analog in synthesizer design.</p>
+
+  <div class="detail reveal" style="margin-top:32px;">
+    <h4>Voice Identity Learning</h4>
+    <p>Quick onboarding: the system asks you to record a short session — sing a scale, speak a few sentences, sing a fragment of any song. From this, it builds a personal voice model capturing: formant structure (the resonant frequencies that define vocal identity), natural vibrato characteristics (speed, depth, regularity), chest-to-head voice transition point, breathiness and air qualities, timbral resonance and color, dynamic tendencies, and your vocal range. This model is stored in your profile and can be applied to any project.</p>
+  </div>
+
+  <div class="vocal-modes">
+    <div class="vocal-mode reveal reveal-d1">
+      <div class="mode-letter">A</div>
+      <h4>Enhancement</h4>
+      <p>You sing, it perfects. Pitch correction (intelligent, not just nearest-semitone snapping — a slightly flat note might be intentional blues inflection). Genre-appropriate processing. Technical quality improvement while preserving your phrasing, timing, emotional dynamics. Your voice, professional engineering.</p>
+    </div>
+    <div class="vocal-mode reveal reveal-d2">
+      <div class="mode-letter">B</div>
+      <h4>Voice Synthesis</h4>
+      <p>You provide lyrics + melody (hummed, played, or described: "ascending, hopeful, start low, end high"). System generates a vocal using your voice model. Knows your range, tendencies, timbre. Songs you've never actually sung — in your voice.</p>
+    </div>
+    <div class="vocal-mode reveal reveal-d3">
+      <div class="mode-letter">C</div>
+      <h4>Full AI Vocal</h4>
+      <p>Describe the voice character: "Female, smoky, jazz-influenced, slight vibrato, breathy on quiet passages." Provide lyrics and melody direction. Full AI vocal generation with semantic control over every quality — delivery, emotion, breathiness, vibrato depth.</p>
+    </div>
+    <div class="vocal-mode reveal reveal-d4">
+      <div class="mode-letter">D</div>
+      <h4>Soul Transfer</h4>
+      <p>You sing with your expression — phrasing, timing, dynamics, emotional delivery. The system uses your performance as a control signal for a different synthesized voice. Your musical expression (the hardest-to-program aspect) is preserved; the timbral output is completely different. Your soul, any instrument.</p>
+    </div>
+  </div>
+
+  <div class="detail reveal" style="margin-top:32px;">
+    <h4>Vocal as Editable Object</h4>
+    <p>In all modes, the generated vocal is a structured object, not a frozen audio file. Change the melody without regenerating vocal character. Adjust breathiness, vibrato depth, chest/head mix per phrase. Say "sing this phrase more aggressively" — only that phrase changes. Modify lyrics word-by-word without regenerating the entire performance. Separate control over pitch, timing, dynamics, timbre, and processing.</p>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+
+<!-- ═══════════════════════ 7. INTERFACE ═══════════════════════ -->
+<section id="interface">
+<div class="container">
+  <div class="mono reveal">Section 7 — Two Views, One Truth</div>
+  <h2 class="reveal">The Timeline <span style="color:var(--text-muted);">&</span> The Context <span class="italic">Map.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">Two projections of the same project. The interface reveals complexity only as the user needs it — progressive disclosure. Entry point is simple. Depth is infinite. The user is never overwhelmed, but also never limited.</p>
+  <p class="reveal"><strong>Beginner path:</strong> Single prompt → full track generated → hit play → start sculpting with simple semantic controls → discover more detailed controls naturally as curiosity grows. <strong>Professional path:</strong> Full manual control from the start, with AI available as an accelerator for tedious tasks or a creative partner for exploration.</p>
+
+  <div class="fb reveal" style="margin-top:48px;">
+    <div class="fb-content">
+      <h3>View 1 — The Timeline</h3>
+      <p>Linear, temporal view. Horizontal timeline (left to right = start to finish). Vertical track lanes — one per element (Kick, Snare, Hi-hats, Bass, Synth Lead, Vocal, etc.). Each track shows waveform or piano roll / step sequencer. Colored section blocks at top: Intro, Verse, Chorus, Bridge, Drop, Outro — with draggable boundaries.</p>
+      <p><strong>Track-level editing:</strong> Each track is a fully independent object. Click into a drum track and you see individual elements (kick, snare, hi-hat, percussion) as separate sub-lanes. Edit note patterns on a grid like FL Studio's step sequencer. Adjust velocity per hit. Set swing percentage per element independently. Draw automation curves. Mute/solo/adjust level per element. This is a real DAW. No limitation.</p>
+    </div>
+    <div class="fb-visual">
+      <div class="mono" style="margin-bottom:12px;font-size:0.65rem;">TIMELINE MOCKUP</div>
+      <div style="display:flex;gap:4px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div style="flex:1;background:rgba(255,77,42,0.2);padding:6px 12px;border-radius:3px;font-family:var(--mono);font-size:0.6rem;color:var(--accent);text-align:center;">INTRO</div>
+        <div style="flex:2;background:rgba(0,229,160,0.15);padding:6px 12px;border-radius:3px;font-family:var(--mono);font-size:0.6rem;color:var(--accent-2);text-align:center;">VERSE</div>
+        <div style="flex:1.5;background:rgba(100,140,255,0.15);padding:6px 12px;border-radius:3px;font-family:var(--mono);font-size:0.6rem;color:var(--accent-3);text-align:center;">CHORUS</div>
+        <div style="flex:1;background:rgba(200,160,255,0.12);padding:6px 12px;border-radius:3px;font-family:var(--mono);font-size:0.6rem;color:var(--accent-4);text-align:center;">BRIDGE</div>
+      </div>
+      <div class="timeline-track"><div class="track-label">Kick</div><div class="track-blocks"><div class="track-block" style="width:100%;background:repeating-linear-gradient(90deg,var(--accent) 0px,var(--accent) 3px,transparent 3px,transparent 18px);"></div></div></div>
+      <div class="timeline-track"><div class="track-label">Snare</div><div class="track-blocks"><div class="track-block" style="width:100%;background:repeating-linear-gradient(90deg,transparent 0px,transparent 28px,var(--accent-3) 28px,var(--accent-3) 31px,transparent 31px,transparent 56px);"></div></div></div>
+      <div class="timeline-track"><div class="track-label">Hi-Hat</div><div class="track-blocks"><div class="track-block" style="width:100%;background:repeating-linear-gradient(90deg,rgba(200,160,255,0.5) 0px,rgba(200,160,255,0.5) 2px,transparent 2px,transparent 8px);opacity:0.6;"></div></div></div>
+      <div class="timeline-track"><div class="track-label">Bass</div><div class="track-blocks"><div class="track-block" style="width:70%;background:linear-gradient(90deg,var(--accent-2),rgba(0,229,160,0.3));border-radius:3px;"></div></div></div>
+      <div class="timeline-track"><div class="track-label">Vocal</div><div class="track-blocks"><div class="track-block" style="width:30%;margin-left:15%;background:linear-gradient(90deg,rgba(200,160,255,0.5),rgba(200,160,255,0.15));border-radius:3px;"></div><div class="track-block" style="width:25%;margin-left:5%;background:linear-gradient(90deg,rgba(200,160,255,0.5),rgba(200,160,255,0.15));border-radius:3px;"></div></div></div>
+    </div>
+  </div>
+
+  <div class="fb reverse reveal" style="margin-top:48px;">
+    <div class="fb-content">
+      <h3>View 2 — The Context Map</h3>
+      <p>A free-form spatial canvas (like Figma, Miro, or node-based editors like Blender's shader nodes) showing the decision architecture of the project. Every instrument/element is a visual node (Kick, Bass, Hi-hat, Vocal, etc.). Every creative input is represented — text prompts, reference tracks, uploaded samples, voice recordings, manual parameter adjustments.</p>
+      <p>Visible connection lines link inputs to the sounds they influenced. A reference track connects to the bass node it shaped. A text prompt connects to the drums it described. Expanding a sound node reveals its current parameters — both semantic (descriptive labels) and technical (synthesis values).</p>
+      <p><strong>Interactivity:</strong> Click on a bass note in the Timeline → its sound node highlights in the Context Map. Drag a new reference onto a node in the Context Map → the Timeline updates. Voice command "make the kick punchier" → the kick node shows the new prompt attached, and the Timeline reflects the audio change. Everything is connected, everything is traceable.</p>
+    </div>
+    <div class="fb-visual">
+      <div class="mono" style="margin-bottom:16px;font-size:0.65rem;">SEMANTIC SLIDERS (GLOBAL)</div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div><div style="font-size:0.8rem;margin-bottom:6px;display:flex;justify-content:space-between;"><span>90s Dirt</span><span style="color:var(--text-muted);">42%</span></div><div style="height:4px;background:var(--border);border-radius:2px;"><div style="height:100%;width:42%;background:var(--accent);border-radius:2px;"></div></div></div>
+        <div><div style="font-size:0.8rem;margin-bottom:6px;display:flex;justify-content:space-between;"><span>Attack Sharpness</span><span style="color:var(--text-muted);">78%</span></div><div style="height:4px;background:var(--border);border-radius:2px;"><div style="height:100%;width:78%;background:var(--accent-2);border-radius:2px;"></div></div></div>
+        <div><div style="font-size:0.8rem;margin-bottom:6px;display:flex;justify-content:space-between;"><span>Phrygian Color</span><span style="color:var(--text-muted);">65%</span></div><div style="height:4px;background:var(--border);border-radius:2px;"><div style="height:100%;width:65%;background:var(--accent-3);border-radius:2px;"></div></div></div>
+        <div><div style="font-size:0.8rem;margin-bottom:6px;display:flex;justify-content:space-between;"><span>Organic ↔ Synthetic</span><span style="color:var(--text-muted);">31%</span></div><div style="height:4px;background:var(--border);border-radius:2px;"><div style="height:100%;width:31%;background:var(--accent-4);border-radius:2px;"></div></div></div>
+        <div><div style="font-size:0.8rem;margin-bottom:6px;display:flex;justify-content:space-between;"><span>Mix Density</span><span style="color:var(--text-muted);">56%</span></div><div style="height:4px;background:var(--border);border-radius:2px;"><div style="height:100%;width:56%;background:var(--text-dim);border-radius:2px;"></div></div></div>
+      </div>
+      <p style="font-size:0.75rem;color:var(--text-muted);margin-top:16px;">Global project controls — affect the entire project as unified aesthetic adjustment. Users can also create custom semantic parameters.</p>
+    </div>
+  </div>
+
+  <div class="detail reveal" style="margin-top:32px;">
+    <h4>The Musical Advisor</h4>
+    <p>An always-on, non-intrusive guidance system — like spell-check for music. Monitors: structural proportions (15-second verse + 2-minute bridge = unusual), harmonic consistency (unintentional dissonance between melody and chord progression), genre convention adherence, dynamic range issues, frequency masking (bass and kick fighting in the same range).</p>
+    <p>Communicates through subtle visual indicators. On hover/click, explains the issue: "This note creates a minor 2nd clash with the bass. Options: move to suggested note, keep for dissonant effect, harmonize differently." <strong>Never changes anything without permission.</strong> Suggests, highlights, explains. The user is always the creative authority. Can be permanently dismissed for any issue: "I know, that's intentional" — the advisor learns and stops flagging similar choices.</p>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+
+<!-- ═══════════════════════ 8. MIX & MASTER ═══════════════════════ -->
+<section id="mix">
+<div class="container">
+  <div class="mono reveal">Section 8 — Mix & Mastering Engine</div>
+  <h2 class="reveal">Pre-mixed <span class="italic">by design.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">Traditional mixing exists because a DAW has no knowledge of what's in each track — it's just summing audio waveforms. An engineer must manually carve out space for each element. KoroSynta doesn't have this limitation. It knows everything about every element because it created (or analyzed) them.</p>
+
+  <div class="detail reveal">
+    <h4>Semantic Mixing — Aware-by-Design</h4>
+    <p>When the system generates elements, it creates them with awareness of all other elements. The kick is synthesized knowing what frequency range the bass occupies. The vocal is processed knowing where the snare hits. Each element is born already occupying its intended spectral and spatial position. This is the difference between an orchestra where each musician plays in isolation (and someone balances the recording afterward) and an orchestra where every musician hears everyone else and adjusts in real time.</p>
+  </div>
+  <div class="detail reveal">
+    <h4>Genre-Aware Mix Templates</h4>
+    <p>Different genres have different mix conventions. <strong>Drum & Bass:</strong> Sub-bass dominant, tight low end, snare prominent, wide stereo for pads. <strong>Jazz:</strong> Natural dynamics, minimal compression, room sound. <strong>Pop:</strong> Vocal-forward, dense mid-range, heavily compressed. <strong>Speed Garage:</strong> Bass-heavy, sub-dominant, warm overall character. When you set a genre context, the mix engine automatically applies appropriate conventions. Override any of them — but the defaults are genre-correct.</p>
+  </div>
+  <div class="detail reveal">
+    <h4>One-Button Mix Synthesis</h4>
+    <p>At any point, hit "Synthesize Mix." The system takes all separate tracks and produces a final render: genre-appropriate frequency allocation (EQ, filtering), dynamic relationships (compression, sidechain, level balancing), stereo field positioning, spatial effects (reverb, delay) consistent with genre and aesthetic intent, and final mastering (loudness optimization, stereo enhancement, limiting). Not generic processing — informed, contextual engineering that understands what every element is and how it should relate to every other element.</p>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 9. REVERSE ANALYSIS ═══════════════════════ -->
+<section id="reverse">
+<div class="container">
+  <div class="mono reveal">Section 9 — Reverse Analysis Engine</div>
+  <h2 class="reveal">"What <span class="italic">is</span> this?"</h2>
+  <p class="lead reveal" style="margin-top:24px;">Feed the system any track and it produces a structural X-ray: tempo and time signature (including swing analysis), key and mode identification, instrument/element identification and separation, synthesis method analysis per element ("This bass appears to be FM synthesis with heavy distortion and a bandpass filter sweep"), genre/sub-genre classification, structural map (section boundaries, arrangement), and mix analysis (frequency balance, dynamic range, stereo image).</p>
+
+  <div class="detail reveal">
+    <h4>Unknown & Experimental Music</h4>
+    <p>For music that doesn't fit existing genres, the system doesn't force a label. It describes what it hears in terms of components: "This track uses a 135 BPM grid with irregular time signature shifts. The bass combines elements typical of garage processing with a pitch envelope more common in grime. The drum pattern doesn't match any standard genre template — it appears to be a custom hybrid." This helps users understand their own experimental creations and develop them further with intention.</p>
+  </div>
+  <div class="detail reveal">
+    <h4>Emerging Genre Detection</h4>
+    <p>As the user base grows, the system recognizes patterns across many users' experimental work. When enough people independently create music with similar characteristics that don't match existing genres, the system detects an emerging pattern — essentially <strong>identifying new genres before they have names.</strong> This is unprecedented. No tool or platform currently does this. The system becomes a living document of musical evolution.</p>
+  </div>
+  <div class="detail reveal">
+    <h4>Inverse Sound Design</h4>
+    <p>Feed the model any sound — a door creaking, rain on metal, a voice — and it tells you: "To recreate this character on a synthesizer, you'd need: oscillator type X, filter Y, envelope Z." A universal translator between the real world and synthesis. Also serves as a powerful training mechanism for the model itself.</p>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 10. ELASTIC COMPOSITION ═══════════════════════ -->
+<section id="elastic">
+<div class="container">
+  <div class="mono reveal">Section 10 — Elastic Composition</div>
+  <h2 class="reveal">Drag to <span class="italic">restructure.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">KoroSynta understands music as having proportional architecture. Sections serve functions: intros build energy, verses establish theme, choruses deliver emotional peak, bridges provide contrast.</p>
+
+  <div class="detail reveal">
+    <h4>Proportional Restructuring</h4>
+    <p>"Make it 2 minutes longer" doesn't append silence or loop sections. The system recalculates proportions: intro might gain 4 bars with a new element introduction, verses develop with additional variations, a new bridge section might be created for structural variety, the chorus could get a double section or a variation. Visual section dragging: grab the edge of the intro block on the Timeline and drag it shorter. The system doesn't cut bars — it <strong>regenerates</strong> the intro content to achieve its musical purpose (building energy, introducing elements) in the new, shorter duration.</p>
+  </div>
+  <div class="detail reveal">
+    <h4>Genre Transformation</h4>
+    <p>Transform an entire track from one genre to another while preserving specified elements. "Turn this Speed Garage into Drum & Bass:" Preserves melodic content, harmonic structure, lyrical content. Transforms tempo (128→170 BPM), drum patterns (garage→DnB), bass character (warped→neuro), mix balance (garage conventions→DnB conventions). Each element is re-rendered to be appropriate for the target genre, with all inter-element relationships recalculated. Only possible because every element exists as a structured object, not baked audio.</p>
+  </div>
+  <div class="detail reveal">
+    <h4>Temporal Consciousness</h4>
+    <p>Music isn't just sounds — it's sounds in time. A great track has tension, release, build, drop, breathing room. The system includes a compositional planning layer that thinks in terms of narrative arc before any sound is generated: "This track needs to build tension for 32 bars, then release. The filter sweep should start at bar 17. The vocal chop enters to signal the transition." This is the difference between a system that makes cool 30-second loops and one that makes actual music.</p>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 11. LEARNING NETWORK EFFECTS ═══════════════════════ -->
+<section id="network">
+<div class="container">
+  <div class="mono reveal">Section 11 — Learning Network Effects</div>
+  <h2 class="reveal">It gets smarter <span class="italic">every day.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">The most powerful long-term dynamic built into KoroSynta: the system learns from user decisions — not from their music — creating a network effect moat that deepens with every creative interaction.</p>
+
+  <div class="detail reveal">
+    <h4>What the System Learns (Smart Version)</h4>
+    <p>The system learns not from users' music, but from users' <strong>decisions</strong>. When a user says "punchier" and accepts the result, that's a data point: this semantic description was successfully mapped to these specific parameter changes in this specific context (genre, existing mix, other elements present). When a user rejects a result and asks again with different words, that's equally valuable — it tells the system where its semantic understanding failed.</p>
+    <p>Over millions of interactions, the system builds an increasingly precise semantic-to-parameter dictionary that is contextual. It learns that "warm" means different things in jazz versus techno. It learns that when DnB community users say "liquid," they mean a very specific set of characteristics. It learns that "too muddy" in 140 BPM dubstep usually means frequency masking between bass and kick in the 60-100Hz range.</p>
+  </div>
+
+  <div class="detail reveal">
+    <h4>Reference Analysis Improvement</h4>
+    <p>Every time a user provides a reference track and then sculpts the output to match what they actually wanted, the system learns how to better decompose references. It gets faster and more accurate at understanding what aspect of a reference the user cares about. After a million reference interactions, it might say: "You showed me this track. Based on how users typically reference tracks in this genre, you probably care about the bass processing and the drum pattern, not the melody or the vocal style. Am I right?" That's an enormous UX improvement that only comes from collective usage.</p>
+  </div>
+
+  <div class="detail reveal">
+    <h4>Genre Knowledge Expansion</h4>
+    <p>The system starts with knowledge from textbooks and sample packs. But as users from specific communities start using it — the halftime DnB producers, the deep dubstep crowd, the Speed Garage revivalists — they bring their references and their corrections. "No, that's not how halftime works, the snare should be here." Each correction refines the genre-as-program rules. After enough users from a community have interacted with the system, it essentially learns the <strong>unwritten rules</strong> that no textbook covers — the stuff that only exists as tacit knowledge in a scene. The system becomes a living encyclopedia of musical knowledge that gets more detailed in exactly the areas where real communities exist and care about precision. Niche genres get better coverage proportional to how many passionate practitioners use the system. The opposite of Suno, where niche genres stay bad forever.</p>
+  </div>
+
+  <div class="detail reveal">
+    <h4>The Network Effect Moat</h4>
+    <p>More users → better semantic understanding → better genre coverage → more attractive product → more users. A competitor starting from scratch would need to rebuild not just the technology but the accumulated wisdom of millions of creative interactions. <strong>For an investor, this is gold:</strong> the product has increasing returns to scale and a defensible competitive advantage that grows over time.</p>
+  </div>
+
+  <div class="detail reveal">
+    <h4>What the System Never Stores</h4>
+    <p>Users' music or compositions — never stored. Reference tracks provided during sessions — never stored. Any copyrightable content — never stored. Only interaction patterns: semantic mappings and their success/failure in context. Users are clearly informed that their feedback on semantic mappings contributes to system improvement. Full opt-out available. Trust is non-negotiable.</p>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 12. TRAINING DATA STRATEGY ═══════════════════════ -->
+<section id="training">
+<div class="container">
+  <div class="mono reveal">Section 12 — Training Data Strategy & Legal Architecture</div>
+  <h2 class="reveal">Clean training. <span class="italic">Clean output.</span></h2>
+  <p class="lead reveal" style="margin-top:24px;">The training data architecture is designed for legal defensibility from the ground up. Three sources, each fully legitimate.</p>
+
+  <div class="detail reveal" style="border-left:3px solid var(--accent-2);">
+    <h4>Source 1 — Theoretical Knowledge (Fully Legal)</h4>
+    <p>Music theory textbooks and academic resources. Audio engineering and synthesis textbooks. Computational musicology databases. Open educational resources. Published production technique documentation. YouTube production tutorials (action → explanation → sonic result triplets). This gives the system understanding of synthesis as a process, music theory as rules, and sound engineering as cause-and-effect chains.</p>
+  </div>
+
+  <div class="detail reveal" style="border-left:3px solid var(--accent-2);">
+    <h4>Source 2 — Licensed Audio Data (Fully Legal)</h4>
+    <p>Commercial sample libraries (Splice, Loopmasters, KSHMR, etc.) — explicitly licensed for use, with rich metadata. These are literally pre-annotated datasets: "Clap_Analog_Crunchy_124BPM" is a free semantic-to-audio mapping. Open-source and Creative Commons audio databases. Purpose-commissioned training audio. Licensing agreements with sample library publishers for training use. This gives the system the sonic vocabulary of each genre with precise semantic labels.</p>
+  </div>
+
+  <div class="detail reveal" style="border-left:3px solid var(--accent-2);">
+    <h4>Source 3 — User-Provided References (Runtime Analysis)</h4>
+    <p>Users voluntarily provide reference tracks for their own creative purposes. The system analyzes in real time, extracts abstract characteristics (synthesis methods, frequency balance, dynamic profile, rhythmic patterns, harmonic language), does not store the audio. Each reference interaction improves analytical capabilities. Analogous to a human producer listening to reference tracks — standard industry practice. Legally, the system doesn't store or reproduce anyone's music — it learns how music works and creates from that understanding.</p>
+  </div>
+
+  <div class="detail reveal">
+    <h4>Why the Output Is Legally Clean</h4>
+    <p>The system generates sound from: understood synthesis parameters (how to produce a sound from mathematical principles), music theory rules (how notes relate to each other), and semantic-to-parameter mappings (how human descriptions translate to technical settings). No copyrighted audio is stored in the model. No audio is reproduced or remixed. The output is <strong>original synthesis</strong> guided by learned principles — equivalent to a trained musician who has learned their craft by studying and listening, then creates original work.</p>
+    <p><strong>Sonic character is not copyrightable.</strong> You cannot copyright a guitar tone, a drum sound, a vocal processing chain, or a general aesthetic. Thousands of bands share similar sonic characteristics within a genre. This is influence, not infringement. The architecture itself is the strongest legal argument: a system that learns synthesis principles and music theory, then generates from parameters, has a fundamentally stronger position than one that regurgitates training audio.</p>
+  </div>
+
+  <div class="callout reveal">
+    <p>KoroSynta is like a classically trained musician who has studied every textbook, practiced with every sample library, and listened to every reference their students provide — then creates completely original compositions from that deep understanding. No stolen notes. No copied recordings. Pure knowledge applied to original creation.</p>
+    <div class="attr">— The Legal Position</div>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 13. COMPETITIVE LANDSCAPE ═══════════════════════ -->
+<section id="landscape">
+<div class="container">
+  <div class="mono reveal">Section 13 — Competitive Landscape</div>
+  <h2 class="reveal">Categorically <span class="italic">different.</span></h2>
+
+  <table class="ct reveal" style="margin-top:32px;">
+    <thead><tr><th>Capability</th><th>Suno / Udio</th><th>Ableton / FL</th><th>KoroSynta</th></tr></thead>
+    <tbody>
+      <tr><td>Generate from prompt</td><td class="ck">✓</td><td class="cx">✗</td><td class="ck">✓</td></tr>
+      <tr><td>Manual note editing</td><td class="cx">✗</td><td class="ck">✓</td><td class="ck">✓</td></tr>
+      <tr><td>Individual sound control</td><td class="cx">✗</td><td class="ck">✓</td><td class="ck">✓</td></tr>
+      <tr><td>Semantic sound control</td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td></tr>
+      <tr><td>Genre transformation</td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td></tr>
+      <tr><td>Causal understanding</td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td></tr>
+      <tr><td>Sub-genre accuracy</td><td>Low</td><td>N/A (user skill)</td><td><span style="color:var(--accent-2);">High</span></td></tr>
+      <tr><td>Reference-based sound design</td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td></tr>
+      <tr><td>Controllable AI vocals</td><td>Uncontrollable</td><td class="cx">✗</td><td class="ck">✓ (4 modes)</td></tr>
+      <tr><td>Beatbox → real drums</td><td>Partial</td><td class="cx">✗</td><td class="ck">✓ + control</td></tr>
+      <tr><td>Musical advisor</td><td class="cx">✗</td><td>Basic</td><td class="ck">✓ contextual</td></tr>
+      <tr><td>Creative decision memory</td><td class="cx">✗</td><td>Undo only</td><td class="ck">✓ Context Map</td></tr>
+      <tr><td>Network learning effects</td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td></tr>
+      <tr><td>Mix-aware generation</td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td></tr>
+      <tr><td>Elastic restructuring</td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout reveal" style="margin-top:48px;">
+    <p>KoroSynta doesn't compete with Suno in the "AI toy" market. It competes with Ableton, Logic, and FL Studio in the ~$4B+ DAW market — but with a technological advantage that incumbent DAWs cannot replicate quickly, because it requires a fundamentally different architecture that cannot be bolted onto existing software as a plugin. For investors: this is a platform play, not a feature. The AI engine creates a moat. The network effects deepen it over time.</p>
+    <div class="attr">— Market Position</div>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 14. TECHNICAL ROADMAP ═══════════════════════ -->
+<section id="roadmap">
+<div class="container">
+  <div class="mono reveal">Section 14 — Technical Roadmap</div>
+  <h2 class="reveal">From concept to <span class="italic">reality.</span></h2>
+
+  <div class="phase-grid">
+    <div class="phase-item reveal">
+      <div class="phase-num">01</div>
+      <div><h4>Foundation — Months 1–8</h4><p>Core synthesis engine: parametric sound generation from specifications. Semantic-to-parameter translation model: train on sample library metadata + production tutorials. Basic genre-as-program system: 10–15 major genres with sub-genre depth. Minimal Timeline interface with basic track editing. Proof of concept: demonstrate that "make the snare brighter with a powdery tail" actually produces the correct parameter changes.</p></div>
+    </div>
+    <div class="phase-item reveal">
+      <div class="phase-num">02</div>
+      <div><h4>Intelligence — Months 6–14</h4><p>Reference analysis engine: real-time audio decomposition. Vocal module: voice identity learning + Mode A (enhancement) + Mode C (full generation). Context Map (node-based interface). Musical advisor v1. Multi-modal input: voice commands, humming/beatbox → instrument conversion. Reverse analysis engine: "What is this track?" decomposition.</p></div>
+    </div>
+    <div class="phase-item reveal">
+      <div class="phase-num">03</div>
+      <div><h4>Integration — Months 12–18</h4><p>Full hybrid rendering: Layers 1+2+3 working together seamlessly. Genre transformation engine (Speed Garage → DnB). Elastic composition / restructuring. Semantic mixing engine. Humanization layer. Vocal Mode B (singing in user's voice) and Mode D (voice-guided synthesis). Full import/re-synthesis pipeline for external samples.</p></div>
+    </div>
+    <div class="phase-item reveal">
+      <div class="phase-num">04</div>
+      <div><h4>Network Effects — Months 16–24</h4><p>Semantic mapping refinement from user interactions at scale. Genre knowledge expansion from community usage. Emerging genre detection. Public beta → feedback loop → rapid iteration. User testing across beginner and professional segments. Performance optimization for real-time interaction.</p></div>
+    </div>
+    <div class="phase-item reveal">
+      <div class="phase-num">05</div>
+      <div><h4>Scale — Months 20+</h4><p>Marketplace: users share genre programs, custom semantic slider sets, voice models. API for integration with other tools and plugins. Collaboration features (multiple users on same project). Mobile companion app (capture ideas on the go — hum, beatbox, voice note — sync to desktop). Enterprise licensing for studios and labels.</p></div>
+    </div>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════════════════ 15. INNOVATIONS ═══════════════════════ -->
+<section id="innovations">
+<div class="container">
+  <div class="mono reveal">Section 15 — What's Never Been Done</div>
+  <h2 class="reveal">Ten <span class="italic">firsts.</span></h2>
+  <div class="inno-list">
+    <div class="inno-item reveal"><h4>Causal Sound Understanding</h4><p>AI trained on production tutorials as narrated causal chains. It knows WHY sounds change when parameters change — not just what they sound like. Grounded understanding of synthesis as a process, not an output.</p></div>
+    <div class="inno-item reveal"><h4>Genre as Executable Program</h4><p>Sub-genres encoded as rule systems, not statistical averages. Authentic niche genre generation from Speed Garage to halftime DnB. Each genre is a small program the system executes, not a vibe it approximates.</p></div>
+    <div class="inno-item reveal"><h4>Three-Level Zoom Control</h4><p>Seamless movement from "make me a track" to "adjust this filter resonance by 3dB" within the same interface, the same session, the same project.</p></div>
+    <div class="inno-item reveal"><h4>Full DAW + AI Integration</h4><p>Not a generator that outputs files. A production environment where AI and manual control coexist on every single element. Piano roll, step sequencer, automation — plus semantic AI on top.</p></div>
+    <div class="inno-item reveal"><h4>The Context Map</h4><p>Visual, node-based creative history showing every decision that shaped the project — every prompt, reference, sample upload, and manual edit, connected to the elements they influenced.</p></div>
+    <div class="inno-item reveal"><h4>Semantic Mixing</h4><p>Elements generated with awareness of each other. Pre-mixed by design. Genre-appropriate engineering applied automatically because the system knows what every element is.</p></div>
+    <div class="inno-item reveal"><h4>Elastic Composition</h4><p>Restructure a track by dragging section boundaries. Content regenerates to fit new proportions while maintaining musical purpose and coherence. Not cutting — re-composing.</p></div>
+    <div class="inno-item reveal"><h4>Genre Transformation</h4><p>Convert an entire track between genres — preserving melody while transforming rhythm, timbre, and mix. Only possible with object-based architecture where every element is understood.</p></div>
+    <div class="inno-item reveal"><h4>Emerging Genre Detection</h4><p>Identifying new musical patterns across the user base before they have names. Powered by collective creativity. The system documents musical evolution as it happens.</p></div>
+    <div class="inno-item reveal"><h4>Voice-Guided Synthesis</h4><p>Your musical expression — phrasing, timing, emotion — controlling any synthesized voice or instrument. The hardest-to-program aspect of music (human feel) becomes the control signal.</p></div>
+  </div>
+</div>
+</section>
+<div class="divider-full"></div>
+<!-- ═══════════ CLOSING ═══════════ -->
+<section style="padding:clamp(80px,15vh,160px) 0;">
+<div class="container" style="text-align:center;">
+  <div class="mono reveal" style="margin-bottom:24px;">The Future of Music Production</div>
+  <h1 class="reveal" style="margin:0 auto;">Not a smarter<br>synthesizer.<br>A creative<br><span class="accent">collaborator.</span></h1>
+  <p class="lead reveal" style="margin:40px auto 0;text-align:center;max-width:600px;">KoroSynta doesn't make music for you. It makes music with you — understanding your intent, your references, your voice, your vision. Every interaction makes it sharper. Every user makes it deeper. Every genre becomes possible.</p>
+  <div class="divider reveal" style="margin:40px auto;"></div>
+  <p class="mono reveal" style="font-size:0.7rem;color:var(--text-muted);">Concept Architecture · Seeking Investment Partners · 2026</p>
+</div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+<div class="container">
+  <div class="footer-grid">
+    <div class="brand">Koro<span style="color:var(--accent);">Synta</span></div>
+    <div class="credits">
+      Concept & Vision — Григорий Лыткин<br>
+      Студия оформления смыслов ФОРМА3000<br>
+      Kaliningrad · 2026
+    </div>
+  </div>
+</div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const o=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible');});},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>o.observe(el));
+  document.querySelectorAll('nav a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});});
+});
+</script>
+</body>
+</html>
